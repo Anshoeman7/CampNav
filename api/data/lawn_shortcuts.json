@@ -1,0 +1,25 @@
+{
+  "_readme": "Hand-digitized 'cut through the lawn' edges. To add one: walk or trace the shortcut on satellite imagery, drop lat/lon for its two ends (reuse an existing osm_* node id if the shortcut starts/ends at a real junction), estimate distance_m, and set kind: 'shortcut', official: false. Merge into the OSM graph via graph_builder.py's merge_lawn_shortcuts().",
+  "nodes": [
+    {
+      "id": "n_hub_lawn_corner",
+      "lat": 40.79790,
+      "lon": -77.85870,
+      "elevation_m": 369.0,
+      "type": "junction",
+      "name": "HUB lawn corner (hand-added, not in OSM)"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_hub_lawn_cut_1",
+      "from": "osm_REPLACE_WITH_REAL_HUB_NODE_ID",
+      "to": "n_hub_lawn_corner",
+      "distance_m": 90,
+      "surface": "grass",
+      "kind": "shortcut",
+      "official": false,
+      "notes": "Example entry -- replace node ids with real OSM ids once graph_builder.py has run once and you can see actual nearby junctions."
+    }
+  ]
+}

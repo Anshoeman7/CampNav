@@ -1,0 +1,27 @@
+{
+  "nodes": [
+    {"id": "n_old_main", "lat": 40.79822, "lon": -77.86015, "elevation_m": 371.2, "type": "landmark", "name": "Old Main"},
+    {"id": "n_hub_east", "lat": 40.79765, "lon": -77.85790, "elevation_m": 368.5, "type": "entrance", "name": "HUB-Robeson east door"},
+    {"id": "n_hub_lawn_corner", "lat": 40.79790, "lon": -77.85870, "elevation_m": 369.0, "type": "junction", "name": "HUB lawn corner"},
+    {"id": "n_pattee_side", "lat": 40.79735, "lon": -77.86300, "elevation_m": 372.8, "type": "entrance", "name": "Pattee Library side door"},
+    {"id": "n_allen_st_gates", "lat": 40.79760, "lon": -77.86660, "elevation_m": 366.0, "type": "landmark", "name": "Allen Street Gates"},
+    {"id": "n_bus_hub_stop", "lat": 40.79750, "lon": -77.85820, "elevation_m": 368.7, "type": "bus_stop", "name": "HUB bus stop"},
+    {"id": "n_ist_building", "lat": 40.79355, "lon": -77.86690, "elevation_m": 383.4, "type": "entrance", "name": "IST Building"},
+    {"id": "n_business_bldg", "lat": 40.79600, "lon": -77.86750, "elevation_m": 378.9, "type": "entrance", "name": "Business Building"},
+    {"id": "n_pollock_hill_base", "lat": 40.79480, "lon": -77.86280, "elevation_m": 374.0, "type": "junction", "name": "Pollock Rd base of hill"},
+    {"id": "n_pollock_hill_top", "lat": 40.79370, "lon": -77.86450, "elevation_m": 391.5, "type": "junction", "name": "Pollock Rd hill top"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "n_old_main", "to": "n_hub_lawn_corner", "distance_m": 210, "surface": "concrete", "kind": "sidewalk", "official": true},
+    {"id": "e2", "from": "n_hub_lawn_corner", "to": "n_hub_east", "distance_m": 90, "surface": "concrete", "kind": "sidewalk", "official": true},
+    {"id": "e3", "from": "n_hub_lawn_corner", "to": "n_pattee_side", "distance_m": 145, "surface": "grass", "kind": "shortcut", "official": false, "notes": "Worn desire path across the HUB lawn; muddy after rain, often roped off in winter."},
+    {"id": "e4", "from": "n_hub_east", "to": "n_pattee_side", "distance_m": 340, "surface": "concrete", "kind": "sidewalk", "official": true, "notes": "Official paved route around the lawn."},
+    {"id": "e5", "from": "n_pattee_side", "to": "n_allen_st_gates", "distance_m": 300, "surface": "concrete", "kind": "sidewalk", "official": true},
+    {"id": "e6", "from": "n_hub_east", "to": "n_bus_hub_stop", "distance_m": 40, "surface": "concrete", "kind": "sidewalk", "official": true},
+    {"id": "e7", "from": "n_pattee_side", "to": "n_pollock_hill_base", "distance_m": 420, "surface": "concrete", "kind": "sidewalk", "official": true},
+    {"id": "e8", "from": "n_pollock_hill_base", "to": "n_pollock_hill_top", "distance_m": 260, "surface": "concrete", "kind": "sidewalk", "official": true, "notes": "Steep grade, ~17.5m climb over 260m."},
+    {"id": "e9", "from": "n_pollock_hill_top", "to": "n_business_bldg", "distance_m": 230, "surface": "concrete", "kind": "sidewalk", "official": true},
+    {"id": "e10", "from": "n_business_bldg", "to": "n_ist_building", "distance_m": 280, "surface": "concrete", "kind": "path", "official": true},
+    {"id": "e11", "from": "n_pollock_hill_base", "to": "n_business_bldg", "distance_m": 560, "surface": "asphalt", "kind": "road_crossing", "official": true, "notes": "Longer, flatter route around the hill via the road."}
+  ]
+}

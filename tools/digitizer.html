@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Shortcut Digitizer — PSU Campus Navigator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f4ef; --panel: #ffffff; --ink: #14181f; --ink-soft: #5b6270;
+    --border: #e2e0d6; --psu-blue: #001e44; --shortcut: #4c7a46;
+    --shortcut-soft: #e7efe4; --danger: #b3452f;
+    --shadow: 0 1px 2px rgba(20,24,31,0.06), 0 8px 24px rgba(20,24,31,0.08);
+  }
+  :root:not([data-theme="light"]) { @media (prefers-color-scheme: dark) {
+    --bg: #14171c; --panel: #1b1f26; --ink: #eef0f3; --ink-soft: #a3aab6;
+    --border: #2b303a; --psu-blue: #6f94d6; --shortcut: #7fb374;
+    --shortcut-soft: #223226; --danger: #e08065;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.4);
+  }}
+  :root[data-theme="dark"] {
+    --bg: #14171c; --panel: #1b1f26; --ink: #eef0f3; --ink-soft: #a3aab6;
+    --border: #2b303a; --psu-blue: #6f94d6; --shortcut: #7fb374;
+    --shortcut-soft: #223226; --danger: #e08065;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.4);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: 'Inter', sans-serif; padding: 32px 20px 60px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 {
+    font-family: 'Fraunces', serif; font-weight: 700; font-size: 28px;
+    margin: 0 0 6px;
+  }
+  .sub { color: var(--ink-soft); font-size: 14.5px; margin: 0 0 28px; max-width: 60ch; }
+  .sub a { color: var(--psu-blue); }
+
+  .steps {
+    display: flex; gap: 10px; margin-bottom: 28px; flex-wrap: wrap;
+  }
+  .step {
+    flex: 1; min-width: 200px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow);
+  }
+  .step .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%; background: var(--psu-blue);
+    color: white; font-size: 12px; font-weight: 600; margin-right: 8px;
+  }
+  .step p { margin: 8px 0 0; font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
+
+  form {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px; box-shadow: var(--shadow); margin-bottom: 20px;
+  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field { margin-bottom: 14px; }
+  .field.full { grid-column: 1 / -1; }
+  label { display: block; font-size: 12.5px; color: var(--ink-soft); margin-bottom: 5px; }
+  input, textarea, select {
+    width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--ink); font-size: 14px; font-family: inherit;
+  }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--psu-blue); outline-offset: 1px; }
+  textarea { resize: vertical; min-height: 50px; }
+
+  button {
+    font-family: inherit; font-size: 14px; font-weight: 600; border-radius: 8px;
+    padding: 10px 18px; cursor: pointer; border: none;
+  }
+  .btn-primary { background: var(--psu-blue); color: white; }
+  .btn-secondary { background: var(--bg); color: var(--ink); border: 1px solid var(--border); }
+  .btn-row { display: flex; gap: 10px; margin-top: 4px; }
+
+  .list-header {
+    display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px;
+  }
+  .list-header h2 { font-size: 16px; margin: 0; font-family: 'Fraunces', serif; }
+  .count { font-size: 13px; color: var(--ink-soft); }
+
+  .entry {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; margin-bottom: 8px; display: flex; justify-content: space-between;
+    align-items: flex-start; gap: 12px;
+  }
+  .entry .meta { font-size: 13px; }
+  .entry .meta .name { font-weight: 600; margin-bottom: 3px; }
+  .entry .meta .coords { color: var(--ink-soft); font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .entry .meta .dist { color: var(--shortcut); font-size: 12.5px; margin-top: 3px; }
+  .entry .remove {
+    background: none; border: none; color: var(--danger); font-size: 12.5px;
+    cursor: pointer; padding: 4px 6px; flex-shrink: 0;
+  }
+  .empty { color: var(--ink-soft); font-size: 13.5px; padding: 20px; text-align: center; }
+
+  pre {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px; font-size: 12px; overflow-x: auto; font-family: 'JetBrains Mono', monospace;
+    line-height: 1.6; max-height: 320px;
+  }
+  .badge {
+    display: inline-block; font-size: 11px; background: var(--shortcut-soft); color: var(--shortcut);
+    padding: 2px 8px; border-radius: 6px; margin-left: 8px; font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Shortcut digitizer</h1>
+  <p class="sub">
+    Turn lat/lon pairs from Google Maps into a download for <code>python3 tools/add_shortcuts.py lawn_shortcuts.json</code> for the campus navigator backend. No account or GPS walk needed.
+  </p>
+
+  <div class="steps">
+    <div class="step"><span class="num">1</span>Open <a href="https://www.google.com/maps/@40.7982,-77.8636,17z/data=!5m1!1e4" target="_blank" rel="noopener" style="color:var(--psu-blue)">Google Maps satellite view of University Park</a><p>Zoom into the lawn or worn path you want to digitize.</p></div>
+    <div class="step"><span class="num">2</span>Right-click each end of the path<p>Choose "What's here?" — Maps shows the exact lat/lon. Copy both numbers.</p></div>
+    <div class="step"><span class="num">3</span>Paste below, name it, save<p>Distance is computed automatically. Export when you've logged a few.</p></div>
+  </div>
+
+  <form id="entryForm">
+    <div class="grid">
+      <div class="field full">
+        <label for="name">Shortcut name</label>
+        <input id="name" placeholder="e.g. Old Main lawn diagonal cut" required>
+      </div>
+      <div class="field">
+        <label for="fromLat">Start — latitude</label>
+        <input id="fromLat" type="number" step="any" placeholder="40.79822" required>
+      </div>
+      <div class="field">
+        <label for="fromLon">Start — longitude</label>
+        <input id="fromLon" type="number" step="any" placeholder="-77.86015" required>
+      </div>
+      <div class="field">
+        <label for="toLat">End — latitude</label>
+        <input id="toLat" type="number" step="any" placeholder="40.79765" required>
+      </div>
+      <div class="field">
+        <label for="toLon">End — longitude</label>
+        <input id="toLon" type="number" step="any" placeholder="-77.85790" required>
+      </div>
+      <div class="field">
+        <label for="surface">Surface</label>
+        <select id="surface">
+          <option value="grass">Grass (worn path)</option>
+          <option value="dirt">Bare dirt</option>
+          <option value="gravel">Gravel</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="official">Status</label>
+        <select id="official">
+          <option value="false">Unofficial shortcut</option>
+          <option value="true">Official, just unpaved</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label for="notes">Notes (muddy after rain? seasonal closure? source?)</label>
+        <textarea id="notes" placeholder="e.g. Confirmed via PSU photo-contest caption describing footprints across the lawn; verify exact endpoints in person."></textarea>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="submit" class="btn-primary">Add shortcut</button>
+      <button type="button" class="btn-secondary" id="clearForm">Clear form</button>
+    </div>
+  </form>
+
+  <div class="list-header">
+    <h2>Logged shortcuts</h2>
+    <span class="count" id="count">0 saved</span>
+  </div>
+  <div id="list"></div>
+
+  <div class="btn-row" style="margin: 18px 0;">
+    <button id="downloadBtn" class="btn-primary">Download lawn_shortcuts.json</button>
+    <button id="copyBtn" class="btn-secondary">Copy JSON</button>
+  </div>
+
+  <h2 style="font-size:15px; font-family:'Fraunces',serif;">Preview <span class="badge">matches data/SCHEMA.md</span></h2>
+  <pre id="preview">{}</pre>
+</div>
+
+<script>
+let entries = [];
+
+function haversineM(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const toRad = d => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function slug(s) {
+  return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
+}
+
+function buildGraphJSON() {
+  const nodes = [];
+  const edges = [];
+  entries.forEach((e, i) => {
+    const fromId = `n_${e.slug}_a`;
+    const toId = `n_${e.slug}_b`;
+    nodes.push({ id: fromId, lat: e.fromLat, lon: e.fromLon, elevation_m: null, type: "junction", name: `${e.name} (start)` });
+    nodes.push({ id: toId, lat: e.toLat, lon: e.toLon, elevation_m: null, type: "junction", name: `${e.name} (end)` });
+    edges.push({
+      id: `e_${e.slug}`,
+      from: fromId,
+      to: toId,
+      distance_m: Math.round(e.distance * 10) / 10,
+      surface: e.surface,
+      kind: "shortcut",
+      official: e.official === "true",
+      notes: e.notes || undefined
+    });
+  });
+  return {
+    _readme: "Run python3 tools/add_shortcuts.py with this download to snap both ends to existing paths within 15 m.",
+    nodes, edges
+  };
+}
+
+function render() {
+  const list = document.getElementById('list');
+  const count = document.getElementById('count');
+  count.textContent = `${entries.length} saved`;
+
+  if (entries.length === 0) {
+    list.innerHTML = '<div class="empty">No shortcuts logged yet — add your first one above.</div>';
+  } else {
+    list.innerHTML = entries.map((e, i) => `
+      <div class="entry">
+        <div class="meta">
+          <div class="name">${e.name}</div>
+          <div class="coords">${e.fromLat}, ${e.fromLon} → ${e.toLat}, ${e.toLon}</div>
+          <div class="dist">≈ ${Math.round(e.distance)} m · ${e.surface} · ${e.official === "true" ? "official" : "unofficial"}</div>
+        </div>
+        <button class="remove" onclick="removeEntry(${i})">Remove</button>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('preview').textContent = JSON.stringify(buildGraphJSON(), null, 2);
+}
+
+function removeEntry(i) {
+  entries.splice(i, 1);
+  render();
+}
+
+document.getElementById('entryForm').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const name = document.getElementById('name').value.trim();
+  const fromLat = parseFloat(document.getElementById('fromLat').value);
+  const fromLon = parseFloat(document.getElementById('fromLon').value);
+  const toLat = parseFloat(document.getElementById('toLat').value);
+  const toLon = parseFloat(document.getElementById('toLon').value);
+  const surface = document.getElementById('surface').value;
+  const official = document.getElementById('official').value;
+  const notes = document.getElementById('notes').value.trim();
+
+  const distance = haversineM(fromLat, fromLon, toLat, toLon);
+  entries.push({ name, slug: slug(name) || `shortcut_${entries.length+1}`, fromLat, fromLon, toLat, toLon, surface, official, notes, distance });
+
+  document.getElementById('entryForm').reset();
+  render();
+});
+
+document.getElementById('clearForm').addEventListener('click', () => {
+  document.getElementById('entryForm').reset();
+});
+
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(buildGraphJSON(), null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'lawn_shortcuts.json';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('copyBtn');
+  try {
+    await navigator.clipboard.writeText(JSON.stringify(buildGraphJSON(), null, 2));
+    const orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = orig, 1200);
+  } catch (e) {
+    alert('Copy failed -- select the text in the preview box instead.');
+  }
+});
+
+render();
+</script>
+</body>
+</html>
